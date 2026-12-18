@@ -9,6 +9,7 @@ import typer
 from bs4 import BeautifulSoup
 from llama_cpp import Llama
 from loguru import logger
+from openai import OpenAI
 from transformers.pipelines.base import Pipeline
 from typing import List, Optional
 
@@ -31,7 +32,9 @@ class FeedEventDownloader:
     classifier: Pipeline
     datetime_parser: LlamaDatetimeParser
 
-    def __init__(self, config: Config, classifier: Pipeline, llm: Llama):
+    def __init__(
+        self, config: Config, classifier: Pipeline, llm: Llama | OpenAI
+    ):
         self.config = config
         self.classifier = classifier
         self.datetime_parser = LlamaDatetimeParser(config, llm)

@@ -1,19 +1,36 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
 
-from pydantic import Field, FilePath
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Config(BaseSettings):
     model_config = SettingsConfigDict()
 
+    llm_provider: Literal["llama", "openai"] = Field(
+        default="llama",
+        description="Language-model provider used for datetime parsing.",
+    )
     classifier_model: str = Field(
         default="joeddav/xlm-roberta-large-xnli",
         description="Hugging Face model ID used to classify feed entries.",
     )
-    llama_model_path: FilePath = Field(
+    llm: str = Field(
         default="./llama-3.2-1b-instruct-q8_0.gguf",
-        description="Path to the local GGUF language model file.",
+        description=(
+            "Local model path for Llama or model ID for the OpenAI provider."
+        ),
+    )
+    openai_api_key: Optional[SecretStr] = Field(
+        default=None,
+        description="API key used to authenticate with OpenAI.",
+    )
+    openai_base_url: Optional[str] = Field(
+        default=None,
+        description=(
+            "Base URL for OpenAI API requests; used for self-hosted "
+            "OpenAI-compatible endpoints."
+        ),
     )
     prompt_context_max_length: int = Field(
         default=1024,
@@ -48,18 +65,18 @@ class Config(BaseSettings):
         ),
     )
     schedulable_event_min_score: float = Field(
-        default=0.4,
+        default=0.35,
         description="Minimum classifier score required to accept an event.",
     )
     schedulable_event_label: str = Field(
-        default="schedulable event",
+        default="event / activity",
         description="Classifier label that identifies schedulable events.",
     )
     other_candidate_labels: List[str] = Field(
-        default=["news", "statement"],
+        default=["news / report", "call / opportunity", "other"],
         description=(
             "Alternative labels compared with the schedulable-event label."
-        )
+        ),
     )
     date_format: str = Field(
         default="%A, %B %d, %Y",

@@ -6,7 +6,7 @@ and running.
 ## Description
 
 Use FeedGancio to feed a Gancio instance with events from a RSS source, using
-a couple of models that run locally.
+a couple of language models to detect and parse events.
 
 ## Getting Started
 
@@ -18,8 +18,9 @@ a couple of models that run locally.
 
 First, use Git to clone the repository or simply download the files.
 
-Then, go to the root directory and download Llama. Version 3.2.3B is the default
-but you may download whatever you want and change the path via configuration:
+Then, go to the root directory and download Llama if you want to use the
+default local provider. Version 3.2.3B is the default but you may download
+whatever you want and change the path via configuration:
 ```
 cd feed-gancio/
 wget https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q8_0-GGUF/resolve/main/llama-3.2-3b-instruct-q8_0.gguf
@@ -35,6 +36,11 @@ Then:
 ```
 poetry install
 ```
+
+To use a remote OpenAI model instead, skip downloading Llama, set
+`LLM_PROVIDER="openai"`, and provide `OPENAI_API_KEY` in your environment or
+the env file passed with `--env-file`. Set `LLM` to a compatible OpenAI model
+ID, such as `gpt-4o-mini`.
 
 ### Configuring
 
@@ -55,6 +61,16 @@ PYTHONPATH=. poetry run typer feed-gancio.py run https://news.mit.edu/rss/feed h
 For a Spanish feed, add an environment file:
 ```
 PYTHONPATH=. poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/feed/ https://vamosjuntes.com.ar/api/events/ --env-file es.env
+```
+
+For an English feed, using [UNC's supercomputer](https://supercomputo.unc.edu.ar/), add environment file and API key:
+```
+PYTHONPATH=. OPEN_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://news.mit.edu/rss/feed https://vamosjuntes.com.ar/api/events/ --env-file en-with-unc-supercomputer.env
+```
+
+For a Spanish feed, using [UNC's supercomputer](https://supercomputo.unc.edu.ar/), add environment file and API key:
+```
+PYTHONPATH=. OPEN_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/feed/ https://vamosjuntes.com.ar/api/events/ --env-file es-with-unc-supercomputer.env
 ```
 
 FeedGancio will do the best it can to detect and copy schedulable events from
