@@ -11,18 +11,29 @@ from hypothesis import given, settings, strategies as st
 import pytest
 
 import feed_gancio.datetime_parsers as datetime_parsers
+import feed_gancio.models as models
 import feed_gancio.utils as utils
 from feed_gancio.models import load_models
 from feed_gancio.settings import Config
 
 
 def make_test_config(**kwargs) -> Config:
-    return Config(_env_file=None, llama_model_path=Path(__file__), **kwargs)
+    kwargs.setdefault("llm", str(Path(__file__)))
+    return Config(_env_file=None, **kwargs)
 
 
 @pytest.mark.parametrize("n_upcoming_events", [0, 1, 2])
+@pytest.mark.parametrize(
+    ("env_file", "expected_provider"),
+    [
+        ("es.env", "llama"),
+        ("es-with-unc-supercomputer.env", "openai"),
+    ],
+)
 @pytest.mark.integration
-def test_download_upcoming_events(n_upcoming_events: int):
+def test_download_upcoming_events(
+    n_upcoming_events: int, env_file: str, expected_provider: str
+):
     """
     Given:
         * A local RSS fixture and loaded classifier and language models.
@@ -32,7 +43,8 @@ def test_download_upcoming_events(n_upcoming_events: int):
         * The result contains the expected number of events.
         * Every event is represented by a dictionary.
     """
-    config = Config(_env_file="es.env")
+    config = Config(_env_file=env_file)
+    assert config.llm_provider == expected_provider
 
     if config.locale is not None:
         locale.setlocale(locale.LC_TIME, config.locale)
@@ -98,6 +110,7 @@ def test_schedulable_classifier_decision(
 
 
 @settings(max_examples=20)
+@pytest.mark.parametrize("llm_provider", ["llama", "openai"])
 @given(
     entries=st.lists(
         st.tuples(
@@ -110,7 +123,7 @@ def test_schedulable_classifier_decision(
     days_in_future=st.integers(min_value=1, max_value=365),
 )
 def test_download_upcoming_events_with_generated_feed(
-    entries, days_in_future: int
+    entries, days_in_future: int, llm_provider: str
 ):
     """
     Given:
@@ -150,10 +163,36 @@ def test_download_upcoming_events_with_generated_feed(
                 content = {"start": start_str, "end": ""}
             return {"choices": [{"message": {"content": json.dumps(content)}}]}
 
+    class FakeOpenAICompletionsObject:
+        def create(self, **kwargs):
+            properties = kwargs["response_format"]["json_schema"]["schema"][
+                "properties"
+            ]
+            if "iso_datetime" in properties:
+                content = {"iso_datetime": start_str}
+            else:
+                content = {"start": start_str, "end": ""}
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content=json.dumps(content))
+                    )
+                ]
+            )
+
+    llm = (
+        FakeLLM()
+        if llm_provider == "llama"
+        else SimpleNamespace(
+            chat=SimpleNamespace(completions=FakeOpenAICompletionsObject())
+        )
+    )
     downloader = utils.FeedEventDownloader(
-        make_test_config(assume_schedulable_event=True),
+        make_test_config(
+            assume_schedulable_event=True, llm_provider=llm_provider
+        ),
         classifier=None,
-        llm=FakeLLM(),
+        llm=llm,
     )
 
     with pytest.MonkeyPatch.context() as monkeypatch:
