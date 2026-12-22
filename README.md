@@ -5,7 +5,7 @@ and running.
 
 ## Description
 
-Use FeedGancio to feed a Gancio instance with events from a RSS source, using
+Use FeedGancio to feed a Gancio instance with events from an RSS source, using
 a couple of language models to detect and parse events.
 
 ## Getting Started
@@ -46,7 +46,7 @@ ID, such as `gpt-4o-mini`.
 
 The environment variables are listed and described [here](docs/configuration.md).
 
-### Executing program
+### Running
 
 Go to the root directory:
 ```
@@ -73,8 +73,10 @@ For a Spanish feed, using [UNC's supercomputer](https://supercomputo.unc.edu.ar/
 PYTHONPATH=. OPEN_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/feed/ https://vamosjuntes.com.ar/api/events/ --env-file es-with-unc-supercomputer.env
 ```
 
-FeedGancio will do the best it can to detect and copy schedulable events from
-the RSS source to the Gancio instance.
+To send all the events without prompting the user:
+```
+PYTHONPATH=. poetry run typer feed-gancio.py run https://news.mit.edu/rss/feed https://vamosjuntes.com.ar/api/events/ --send-all
+```
 
 ## Development
 
