@@ -16,7 +16,7 @@ class Config(BaseSettings):
         description="Hugging Face model ID used to classify feed entries.",
     )
     llm: str = Field(
-        default="./llama-3.2-1b-instruct-q8_0.gguf",
+        default="./llama-3.2-3b-instruct-q8_0.gguf",
         description=(
             "Local model path for Llama or model ID for the OpenAI provider."
         ),
