@@ -122,5 +122,7 @@ TODO
 
 ## Acknowledgments
 
-Everyone in [Mariconear.social](https://mariconear.social/about),
+* Everyone at [Mariconear.social](https://mariconear.social/about),
 but specially [Sondra](https://mariconear.social/@Sondra).
+* [UNC Supercómputo](https://supercomputo.unc.edu.ar/) for giving us access to
+their models via API.
