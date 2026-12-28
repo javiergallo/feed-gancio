@@ -65,12 +65,12 @@ PYTHONPATH=. poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/
 
 For an English feed, using [UNC's supercomputer](https://supercomputo.unc.edu.ar/), add environment file and API key:
 ```
-PYTHONPATH=. OPEN_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://news.mit.edu/rss/feed https://vamosjuntes.com.ar/api/events/ --env-file en-with-unc-supercomputer.env
+PYTHONPATH=. OPENAI_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://news.mit.edu/rss/feed https://vamosjuntes.com.ar/api/events/ --env-file en-with-unc-supercomputer.env
 ```
 
 For a Spanish feed, using [UNC's supercomputer](https://supercomputo.unc.edu.ar/), add environment file and API key:
 ```
-PYTHONPATH=. OPEN_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/feed/ https://vamosjuntes.com.ar/api/events/ --env-file es-with-unc-supercomputer.env
+PYTHONPATH=. OPENAI_API_KEY=<YOUR_API_KEY> poetry run typer feed-gancio.py run https://ffyh.unc.edu.ar/ciffyh/feed/ https://vamosjuntes.com.ar/api/events/ --env-file es-with-unc-supercomputer.env
 ```
 
 To send all the events without prompting the user:
